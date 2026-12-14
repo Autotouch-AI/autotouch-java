@@ -6,8 +6,13 @@ package ai.autotouch.sdk;
 public class AutotouchException extends RuntimeException {
     private static final long serialVersionUID = 1L;
 
+    /** @serial HTTP status code returned by the API, or {@code 0} for transport errors. */
     private final int statusCode;
+
+    /** @serial Raw response body returned by the API, or {@code null} if unavailable. */
     private final String responseBody;
+
+    /** @serial Request identifier from {@code X-Request-Id}, or {@code null} if absent. */
     private final String requestId;
 
     /**

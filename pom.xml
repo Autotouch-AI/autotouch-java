@@ -84,6 +84,7 @@
                 <executions>
                     <execution>
                         <id>attach-sources</id>
+                        <phase>verify</phase>
                         <goals>
                             <goal>jar-no-fork</goal>
                         </goals>
@@ -102,6 +103,7 @@
                 <executions>
                     <execution>
                         <id>attach-javadocs</id>
+                        <phase>verify</phase>
                         <goals>
                             <goal>jar</goal>
                         </goals>
@@ -116,7 +118,7 @@
             Maven Central Portal (central.sonatype.com) publishing profile.
             Requirements satisfied by this POM:
               - Full metadata: name, description, url, licenses, developers, scm
-              - Attached -sources.jar and -javadoc.jar (configured above)
+              - Attached -sources.jar and -javadoc.jar (bound to verify above)
               - GPG signing (.asc) + Sonatype Central Publishing plugin (activated with -Pmaven-central)
             Note: Publishing under a custom domain namespace (e.g., ai.autotouch) requires
             verifying domain ownership in Sonatype Central Portal and updating <groupId>.
