@@ -1,0 +1,73 @@
+name: Publish to Maven Central
+
+on:
+  workflow_dispatch:
+    inputs:
+      group_id:
+        description: Verified Maven Central namespace (groupId)
+        required: true
+        default: io.github.autotouch-ai
+        type: string
+      version:
+        description: Release version to publish
+        required: true
+        default: 0.1.0
+        type: string
+      auto_publish:
+        description: Automatically publish after Central Portal validation passes
+        required: true
+        default: true
+        type: boolean
+      wait_until:
+        description: Deployment state to wait for (uploaded, validated, published)
+        required: true
+        default: published
+        type: string
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17, Central credentials, and GPG key
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          server-id: central
+          server-username: CENTRAL_USERNAME
+          server-password: CENTRAL_PASSWORD
+          gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
+          gpg-passphrase: MAVEN_GPG_PASSPHRASE
+
+      - name: Set Maven Central coordinates in workspace POM
+        env:
+          TARGET_GROUP_ID: ${{ inputs.group_id }}
+          TARGET_VERSION: ${{ inputs.version }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          group_id = os.environ["TARGET_GROUP_ID"].strip()
+          version = os.environ["TARGET_VERSION"].strip()
+          with open("pom.xml", "r", encoding="utf-8") as f:
+              xml = f.read()
+          xml, n1 = re.subn(r"<groupId>com\.github\.Autotouch-AI</groupId>", f"<groupId>{group_id}</groupId>", xml, count=1)
+          xml, n2 = re.subn(r"(<artifactId>autotouch-java</artifactId>\s*<version>)[^<]+(</version>)", rf"\g<1>{version}\g<2>", xml, count=1)
+          assert n1 == 1 and n2 == 1, f"Expected 1 replacement each, got n1={n1}, n2={n2}"
+          with open("pom.xml", "w", encoding="utf-8") as f:
+              f.write(xml)
+          print(f"Configured pom.xml for Maven Central: {group_id}:autotouch-java:{version}")
+          PY
+
+      - name: Build, sign, and deploy to Maven Central
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: >
+          mvn -B deploy -Pmaven-central
+          -Dcentral.autoPublish=${{ inputs.auto_publish }}
+          -Dcentral.waitUntil=${{ inputs.wait_until }}

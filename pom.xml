@@ -47,6 +47,8 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <maven.compiler.release>11</maven.compiler.release>
         <junit.version>5.11.4</junit.version>
+        <central.autoPublish>true</central.autoPublish>
+        <central.waitUntil>published</central.waitUntil>
     </properties>
 
     <dependencies>
@@ -120,8 +122,9 @@
               - Full metadata: name, description, url, licenses, developers, scm
               - Attached -sources.jar and -javadoc.jar (bound to verify above)
               - GPG signing (.asc) + Sonatype Central Publishing plugin (activated with -Pmaven-central)
-            Note: Publishing under a custom domain namespace (e.g., ai.autotouch) requires
-            verifying domain ownership in Sonatype Central Portal and updating <groupId>.
+            JitPack builds use <groupId>com.github.Autotouch-AI</groupId> directly; the
+            maven-central.yml workflow overrides <groupId> to the verified io.github.autotouch-ai
+            namespace before deploying to Maven Central.
         -->
         <profile>
             <id>maven-central</id>
@@ -131,6 +134,12 @@
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-gpg-plugin</artifactId>
                         <version>3.2.7</version>
+                        <configuration>
+                            <gpgArguments>
+                                <arg>--pinentry-mode</arg>
+                                <arg>loopback</arg>
+                            </gpgArguments>
+                        </configuration>
                         <executions>
                             <execution>
                                 <id>sign-artifacts</id>
@@ -148,6 +157,8 @@
                         <extensions>true</extensions>
                         <configuration>
                             <publishingServerId>central</publishingServerId>
+                            <autoPublish>${central.autoPublish}</autoPublish>
+                            <waitUntil>${central.waitUntil}</waitUntil>
                         </configuration>
                     </plugin>
                 </plugins>
