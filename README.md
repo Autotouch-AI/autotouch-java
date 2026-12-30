@@ -6,7 +6,7 @@
 
 Official Java and Kotlin SDK for [Autotouch AI](https://www.autotouch.ai).
 
-Autotouch is the AI-first sales engagement platform for growing sales teams. AI agents research accounts, find verified emails and mobiles, build sequences and queue parallel-dialer calls. Reps approve every email and message before it goes out, and have the conversations.
+Autotouch is the outbound harness that puts account research, buying signals, verified emails and mobile numbers, multichannel sequences, a parallel dialer (up to 6 lines at once), and a unified inbox in one workspace—so both AI agents and reps work from the full context, whether you automate outreach or keep rep approval in the loop.
 
 - **Zero external runtime dependencies** — built directly on Java 11's `java.net.http.HttpClient` with a built-in RFC 8259 JSON codec.
 - **Java 11+ and Kotlin JVM compatible** — compiled with `--release 11` bytecode, immutable and thread-safe `AutotouchClient`.
